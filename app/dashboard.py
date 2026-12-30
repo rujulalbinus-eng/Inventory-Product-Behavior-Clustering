@@ -42,27 +42,42 @@ c3.metric(
 )
 
 # Product search
+# PRODUCT SEARCH
 st.header("Product Search")
 
-search = st.text_input("Enter SKU")
+# Find the SKU column automatically
+sku_col = next(
+    (col for col in df.columns
+     if col.lower().strip() in ["sku", "sku_id", "product_id"]),
+    None
+)
 
-if search:
-    sku_col = next(
-        (c for c in df.columns if c.lower() == "sku"),
-        None
+if sku_col is None:
+    st.error("SKU column not found in dataset.")
+    st.write("Available columns:", df.columns.tolist())
+
+else:
+    search_sku = st.text_input(
+        "Enter SKU",
+        placeholder="Example: SKU001"
     )
 
-    if sku_col:
+    if search_sku.strip():
+
         result = df[
-            df[sku_col].astype(str).str.contains(
-                search, case=False, na=False
+            df[sku_col].astype(str).str.strip().str.contains(
+                search_sku.strip(),
+                case=False,
+                na=False
             )
         ]
 
-        st.dataframe(result)
+        if not result.empty:
+            st.success(f"{len(result)} product(s) found!")
+            st.dataframe(result, use_container_width=True)
 
-        if result.empty:
-            st.warning("Product not found.")
+        else:
+            st.warning("No matching SKU found.")
 
 # Cluster visualization
 st.header("Cluster Visualization")
